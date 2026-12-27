@@ -1,6 +1,9 @@
 import json
+from html.parser import HTMLParser
 from pprint import pprint
 import pytest
+from bayestourney.database import get_db
+from bayestourney.models import Group, Tourney
 from bayestourney.settings_constants import SETTINGS_GROUPS, ALLOWED_SETTINGS
 
 def test_list_select_tourney(client, app, auth):
@@ -537,6 +540,32 @@ def test_ajax_tourneys_settings_get(client, app, auth):
                          ('hr_draws_rule', 'hr_draws_rule_ignore'),
                          ]:
             assert values[key] == val
+
+
+def test_ajax_tourneys_settings_names_with_spaces(client, app, auth):
+    name = 'Spring "Open" & Finals'
+    group = 'BMDL Lists'
+    with app.app_context():
+        db = get_db()
+        db.query(Tourney).filter_by(tourneyId=1).one().name = name
+        db.query(Group).filter_by(name='test').one().name = group
+        db.commit()
+
+    # Check what the form will submit, not just the JSON or the visible text.
+    fields = {}
+
+    class SettingsParser(HTMLParser):
+        def handle_starttag(self, tag, attrs):
+            attrs = dict(attrs)
+            if tag == 'input' and attrs.get('name') == 'name':
+                fields['name'] = attrs['value']
+            if tag == 'option' and 'selected' in attrs:
+                fields['group'] = attrs['value']
+
+    auth.login()
+    settings = _get_values_for_tourney(client, 1)
+    SettingsParser().feed(settings['dlg_html'])
+    assert fields == {'name': name, 'group': group}
 
 
 def test_ajax_tourneys_settings_put(client, app, auth):
