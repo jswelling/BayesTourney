@@ -10,7 +10,7 @@
       <fieldset>
 	<label for=tourney_settings_dlg_{{id}}_name>Name</label>
 	<input type=text id="tourney_settings_dlg_{{id}}_name" name="name"
-	       value={{name}}>
+	       value="{{name}}">
 	<br><br>
 	<label for="tourney_settings_dlg_{{id}}_note">Note</label>
 	<textarea id="tourney_settings_dlg_{{id}}_note" name="note" cols=40 rows=5>{{note}}</textarea>
@@ -19,7 +19,7 @@
 	<label for=tourney_settings_dlg_{{id}}_group_sel>Group</label>
 	<select id=tourney_settings_dlg_{{id}}_group_sel name="group">
 	  {% for groupname in current_user_groups %}
-	  <option value={{groupname}} {% if groupname == group_name %} selected {% endif %} >{{groupname}}</option>
+	  <option value="{{groupname}}" {% if groupname == group_name %} selected {% endif %} >{{groupname}}</option>
 	  {% endfor %}
 	</select>
       </fieldset>
